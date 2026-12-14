@@ -17,7 +17,7 @@ task collect_participant_covariates {
     }
 
     runtime {
-        docker: "python:3.14-slim"
+        docker: "python:3.14"
     }
 }
 
