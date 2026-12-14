@@ -8,6 +8,7 @@ task collect_participant_covariates {
     #}
 
     command <<<
+        pip install git+https://github.com/Craven-Biostat-Lab/igvf-cvfg-biobank.git@cromwell
         collect-aou-covariates covariates.parquet
     >>>
 
