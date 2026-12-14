@@ -15,6 +15,10 @@ task collect_participant_covariates {
     output {
         File covariates = "covariates.parquet"
     }
+
+    runtime {
+        docker: "python:3.14-slim"
+    }
 }
 
 task identify_carrier_groups {
@@ -32,7 +36,7 @@ task identify_carrier_groups {
     }
 
     runtime {
-        docker: "spark:python3"
+        docker: "hailgenetics/hail:0.2.140-py3.14"
     }
 }
 
