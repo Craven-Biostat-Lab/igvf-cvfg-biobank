@@ -2,13 +2,16 @@ version 1.0
 
 task collect_participant_covariates {
     # Maybe should be direct query to AoU tables?
-    #input {
+    input {
+        File package_wheel # Temnporary workaround for pip install from our repo
     #    File ancestry_pca
     #    File demographics_df
-    #}
+    }
 
     command <<<
-        pip install git+https://github.com/Craven-Biostat-Lab/igvf-cvfg-biobank.git@cromwell
+        set -e
+
+        pip install ~{package_wheel}
         collect-aou-covariates covariates.parquet
     >>>
 
