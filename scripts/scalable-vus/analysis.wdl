@@ -12,7 +12,7 @@ task collect_participant_covariates {
     command <<<
         set -e
 
-        pip install ~{package_wheel}
+        pip install --no-index ~{package_wheel}
         collect-aou-covariates covariates.parquet --dataset ~{dataset} --ancestry-table ~{ancestry_pca} ~{if use_bq then "--use-bq" else ""}
     >>>
 
