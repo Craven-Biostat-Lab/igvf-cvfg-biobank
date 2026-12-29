@@ -66,11 +66,19 @@ task estimate_odds_ratios {
 
 workflow single_dataset_analysis {
     input {
+        File package_wheel
+        String dataset
+        File ancestry_pca
         File case_control_cohort
         File variant_groups
     }
 
-    call collect_participant_covariates {}
+    call collect_participant_covariates {
+        input:
+            package_wheel = package_wheel,
+            dataset = dataset,
+            ancestry_pca = ancestry_pca
+    }
 
     call identify_carrier_groups {
         input:
@@ -89,12 +97,12 @@ workflow single_dataset_analysis {
     }
 }
 
-workflow all_datasets_analysis {
-    input {}
+#workflow all_datasets_analysis {
+#    input {}
 
     # Case-control pool generation per gene goes here
     
-    call collect_participant_covariates {}
+    #call collect_participant_covariates {}
 
     # Carrier definition functional
     # OR calculation functional
@@ -111,5 +119,5 @@ workflow all_datasets_analysis {
     
     # OR postprocessing
 
-    output {}
-}
+#    output {}
+#}
