@@ -7,6 +7,12 @@ authors = [
 license = "MIT"
 license-files = ["LICENSE"]
 dynamic = ["version"]
+dependencies = [
+    "pandas",
+    "numpy",
+    "statsmodels",
+    "pandas-gbq"
+]
 
 [project.urls]
 Homepage = "https://github.com/Craven-Biostat-Lab/igvf-cvfg-biobank"
@@ -14,6 +20,8 @@ Issues =  "https://github.com/Craven-Biostat-Lab/igvf-cvfg-biobank/issues"
 
 [project.optional-dependencies]
 hail = ["hail"]
+plots = ["matplotlib", "seaborn"]
+all = ["igvf-cvfg-biobank[hail, plots]"]
 
 [project.scripts]
 collect-aou-covariates = "cvfgaou.cmd:collect_aou_covariates"
