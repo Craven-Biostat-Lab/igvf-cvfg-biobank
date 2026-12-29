@@ -1,7 +1,80 @@
 """Utilities specific to how All of Us does things"""
 
+import ast
 from functools import cache
 import pandas as pd
+from pandas_gbq import read_gbq
+
+
+def collect_participant_covariates(dataset, ancestry_table, use_bq=True):
+    """Collect covariates of interest for all AoU participants.
+    
+    Gets demographics, ancestry PCA, and event counts for all participants with WGS data.
+    """
+
+    # Demographics and event count table for all WGS participants
+
+    count_events_sql = f"""
+        SELECT *
+        FROM (
+            SELECT
+                person_id,
+                COUNT(DISTINCT condition_start_date) AS n_events,
+                MIN(condition_start_date) AS first_event,
+                MAX(condition_start_date) AS last_event
+            FROM `{dataset}.condition_occurrence`
+            WHERE
+                person_id IN (
+                    SELECT person_id FROM `{dataset}.cb_search_person`
+                    WHERE has_whole_genome_variant = 1
+                )
+            GROUP BY person_id
+        ) INNER JOIN (
+            SELECT
+                person_id,
+                sex_at_birth,
+                dob,
+                age_at_cdr
+            FROM `{dataset}.cb_search_person`
+        ) USING (person_id)
+    """
+
+    count_events_df = read_gbq(
+        count_events_sql,
+        index_col='person_id',
+        dialect='standard',
+        use_bqstorage_api=use_bq
+    ).assign(
+        first_event = lambda df: pd.to_datetime(df.first_event),
+        last_event = lambda df: pd.to_datetime(df.last_event),
+        dob = lambda df: pd.to_datetime(df.dob)
+    )
+
+    ancestry_df = pd.read_table(
+        ancestry_table,
+        storage_options={'requester_pays': True}
+    )
+
+    pca_df = pd.concat(
+        [
+            ancestry_df[['research_id']],
+            ancestry_df.pca_features.apply(
+                lambda x: pd.Series(ast.literal_eval(x))
+            ).rename(
+                columns=lambda c: f'pca_{c}'
+            )
+        ],
+        axis='columns'
+    )
+
+    result_df = count_events_df.merge(
+        pca_df,
+        left_index=True,
+        right_on='research_id' 
+    )
+
+    return result_df
+
 
 class CohortLoader():
 

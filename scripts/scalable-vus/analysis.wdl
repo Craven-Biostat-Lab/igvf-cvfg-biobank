@@ -4,15 +4,16 @@ task collect_participant_covariates {
     # Maybe should be direct query to AoU tables?
     input {
         File package_wheel # Temnporary workaround for pip install from our repo
-    #    File ancestry_pca
-    #    File demographics_df
+        File ancestry_pca = 'gs://fc-aou-datasets-controlled/v8/wgs/short_read/snpindel/aux/ancestry/ancestry_preds.tsv'
+        String dataset
+        Boolean use_bq = true
     }
 
     command <<<
         set -e
 
         pip install ~{package_wheel}
-        collect-aou-covariates covariates.parquet
+        collect-aou-covariates covariates.parquet --dataset ~{dataset} --ancestry-table ~{ancestry_pca} ~{if use_bq then "--use-bq" else ""}
     >>>
 
     output {
@@ -86,4 +87,29 @@ workflow single_dataset_analysis {
     output {
         File odds_ratio_estimates = estimate_odds_ratios.odds_ratio_df
     }
+}
+
+workflow all_datasets_analysis {
+    input {}
+
+    # Case-control pool generation per gene goes here
+    
+    call collect_participant_covariates {}
+
+    # Carrier definition functional
+    # OR calculation functional
+    # Detailed variant statistics functional
+    # Survival curves funcitonal
+    
+    # -//- ExCALIBR
+
+    # -//- Combined points
+    
+    # Annnotate VEPs
+    
+    # -//- VEPs
+    
+    # OR postprocessing
+
+    output {}
 }
