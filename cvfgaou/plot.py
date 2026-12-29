@@ -326,3 +326,66 @@ def summary_fig(
         axs[col].tick_params(left=left_ticks)
 
     return combined_fig
+
+
+def plot_or(plot_df):
+    """
+    Plot the log odds ratios and participant counts for each classification in the provided DataFrame.
+    
+    The dataframe index is used for the y-axis labels.
+    The LogOR values and interval limits are taken from the columns 'LogOR', 'LogOR_LI', and 'LogOR_UI'.
+    The participant counts are plotted grouped bar plots, taken from the columns 'Cases with variants'
+    and 'Controls with variants' respectively.
+    """
+
+    fig, axs = plt.subplots(1, 2, sharey=True)
+
+    for ax in axs:
+        ax.grid(True, which='major', axis='x', linestyle='--')
+        ax.grid(True, which='minor', axis='x', linestyle=':')
+        ax.xaxis.set_minor_locator(ticker.AutoMinorLocator())
+
+    y_labels = plot_df.index
+    y_map = {
+        label: index
+        for index, label in enumerate(y_labels)
+    }
+
+    ##################
+    # Log OR subplot #
+    ##################
+    
+    axs[0].errorbar(
+        x=plot_df.LogOR,
+        y=plot_df.index.map(y_map),
+        xerr=np.absolute(plot_df[['LogOR_LI', 'LogOR_UI']].to_numpy() - plot_df[['LogOR']].to_numpy()).transpose(),
+        fmt='.',
+        capsize=4,
+        capthick=1.5,
+        elinewidth=1,
+        color='black'
+    )
+
+    axs[0].axvline(x=0, color='red', linestyle=':')
+
+    axs[0].set_xlabel("Log OR")
+
+    axs[0].set_yticks(range(len(y_labels)), y_labels)
+
+    #############################
+    # Patricipant count subplot #
+    #############################
+
+    grouped_bar_plot(
+        axs[1],
+        [
+            ('Carrier Cases', plot_df['Cases with variants']),
+            ('Carrier Controls', plot_df['Controls with variants'])
+        ],
+        plot_df.index.map(y_map),
+        bar_colors=(cohort_colors[c] for c in ('cases', 'controls')),
+        xlabel='Participant count',
+        log_scale=True
+    )
+
+    fig.legend(loc='outside upper right')
