@@ -17,7 +17,7 @@ task collect_participant_covariates {
     }
 
     runtime {
-        docker: "sverchkov/aou-vsa:cromwel"
+        docker: "sverchkov/aou-vsa:cromwell"
     }
 }
 
