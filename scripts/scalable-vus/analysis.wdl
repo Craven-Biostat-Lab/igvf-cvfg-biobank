@@ -3,16 +3,12 @@ version 1.0
 task collect_participant_covariates {
     # Maybe should be direct query to AoU tables?
     input {
-        File package_wheel # Temnporary workaround for pip install from our repo
         File ancestry_pca = 'gs://fc-aou-datasets-controlled/v8/wgs/short_read/snpindel/aux/ancestry/ancestry_preds.tsv'
         String dataset
         Boolean use_bq = true
     }
 
     command <<<
-        set -e
-
-        pip install --no-index ~{package_wheel}
         collect-aou-covariates covariates.parquet --dataset ~{dataset} --ancestry-table ~{ancestry_pca} ~{if use_bq then "--use-bq" else ""}
     >>>
 
@@ -21,7 +17,7 @@ task collect_participant_covariates {
     }
 
     runtime {
-        docker: "python:3.14"
+        docker: "sverchkov/aou-vsa:cromwel"
     }
 }
 
@@ -66,7 +62,6 @@ task estimate_odds_ratios {
 
 workflow single_dataset_analysis {
     input {
-        File package_wheel
         String dataset
         File ancestry_pca
         File case_control_cohort
@@ -75,7 +70,6 @@ workflow single_dataset_analysis {
 
     call collect_participant_covariates {
         input:
-            package_wheel = package_wheel,
             dataset = dataset,
             ancestry_pca = ancestry_pca
     }
