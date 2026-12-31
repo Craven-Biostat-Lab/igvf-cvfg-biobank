@@ -12,7 +12,9 @@ dependencies = [
     "pandas",
     "numpy",
     "statsmodels",
-    "pandas-gbq"
+    "google-cloud-bigquery-storage", # Technically optional
+    "pandas-gbq",
+    "tqdm" # Optional
 ]
 
 [project.urls]

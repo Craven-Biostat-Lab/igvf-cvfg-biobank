@@ -50,10 +50,15 @@ def collect_participant_covariates(dataset, ancestry_table, use_bq=True):
         dob = lambda df: pd.to_datetime(df.dob)
     )
 
-    ancestry_df = pd.read_table(
-        ancestry_table,
-        storage_options={'requester_pays': True}
-    )
+    # Quick fix to be able to access local and cloud locations.
+    # TODO: Add a proper check for the kind of path we get
+    try:
+        ancestry_df = pd.read_table(ancestry_table)
+    except:
+        ancestry_df = pd.read_table(
+            ancestry_table,
+            storage_options={'requester_pays': True}
+        )
 
     pca_df = pd.concat(
         [
